@@ -34,5 +34,21 @@ public class Main {
         it1.next();
         System.out.println("it1.next() = " + it1.next().getName());
         System.out.println("it2.next() = " + it2.next().getName());
+        System.out.println();
+
+        System.out.println("== 発展: 逆順 Iterator（BookShelf は変更していない） ==");
+        Iterator<Book> reverse = new ReverseBookShelfIterator(bookShelf);
+        while (reverse.hasNext()) {
+            System.out.println(reverse.next().getName());
+        }
+        System.out.println();
+
+        // Iterable は iterator() ひとつだけの関数型インタフェースなので、
+        // ラムダ式で「逆順にたどれる Iterable」をその場で作れる。
+        System.out.println("== 発展: 逆順を Iterable にして拡張for文で回す ==");
+        Iterable<Book> reversed = () -> new ReverseBookShelfIterator(bookShelf);
+        for (Book book : reversed) {
+            System.out.println(book.getName());
+        }
     }
 }

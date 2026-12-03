@@ -37,3 +37,45 @@
 ```bash
 javac -d out *.java && java -cp out Main
 ```
+
+## 発展課題: 逆順にたどる Iterator
+
+本棚を末尾から先頭へたどる `ReverseBookShelfIterator` を追加した。
+
+```java
+public ReverseBookShelfIterator(BookShelf bookShelf) {
+    this.bookShelf = bookShelf;
+    this.index = bookShelf.getLength() - 1;   // 末尾から始める
+}
+
+public boolean hasNext() { return index >= 0; }
+
+public Book next() {
+    if (!hasNext()) throw new NoSuchElementException();
+    Book book = bookShelf.getBookAt(index);
+    index--;                                   // 先頭へ向かって進む
+    return book;
+}
+```
+
+ここでも **`BookShelf` と `BookShelfIterator` には一切手を入れていない**。
+走査の進み方を知っているのは Iterator だけなので、
+新しいたどり方は Iterator を1クラス足すだけで増やせる。
+
+### Iterable と Iterator の違いが効くところ
+
+`Iterable` はメソッドが `iterator()` ひとつだけの関数型インタフェースなので、
+ラムダ式で「逆順にたどれる Iterable」をその場で作れる。
+
+```java
+Iterable<Book> reversed = () -> new ReverseBookShelfIterator(bookShelf);
+for (Book book : reversed) {
+    System.out.println(book.getName());
+}
+```
+
+- `Iterable` = 繰り返される側（本棚）。状態を持たず、何度でも回せる。
+- `Iterator` = 繰り返す道具（しおり）。`index` という状態を持ち、使い捨て。
+
+拡張for文が書けるのは `Iterable` だけで、`Iterator` そのものは書けない。
+だから逆順を拡張for文で回したいときは、上のように `Iterable` に包んでやる必要がある。
