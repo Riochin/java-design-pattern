@@ -1,0 +1,8 @@
+# Java
+*.class
+out/
+bin/
+target/
+
+# macOS
+.DS_Store
